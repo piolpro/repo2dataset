@@ -12,6 +12,8 @@ def iter_source_files(root):
         for name in sorted(files):
             if os.path.splitext(name)[1].lower() in TEXT_EXTENSIONS:
                 path = os.path.join(current, name)
+                if os.path.islink(path) or not os.path.isfile(path):
+                    continue
                 yield os.path.relpath(path, root).replace(os.sep, "/"), path
 
 

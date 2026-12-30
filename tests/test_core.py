@@ -21,5 +21,17 @@ class RepoDatasetTests(unittest.TestCase):
     def test_summary(self):
         self.assertEqual(summarize([{"task_type":"explain-code","output":""}])["empty_outputs"], 1)
 
+    def test_external_file_symlink_is_skipped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp, "input")
+            root.mkdir()
+            outside = Path(tmp, "outside.md")
+            outside.write_text("contact alice@example.com " * 8, encoding="utf-8")
+            try:
+                (root / "link.md").symlink_to(outside)
+            except OSError:
+                self.skipTest("symlinks unavailable")
+            self.assertEqual(make_examples(root), [])
+
 if __name__ == "__main__":
     unittest.main()
